@@ -1,22 +1,34 @@
 package m2.l10;
 
+import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 
 public class Main3 {
 
-    private static volatile int count = 0;
+    private static int count = 0;
+
+    public static synchronized void incrementCount() {
+        count++;
+    }
 
     public static void main(String[] args) throws InterruptedException {
         final Runnable runnable = () -> {
-            for (int i = 0; i < 5000; i++) {
-                count++;
+            for (int i = 0; i < 500000; i++) {
+                incrementCount();
             }
         };
 
-        new Thread(runnable).start();
-        new Thread(runnable).start();
+        final long start = LocalDateTime.now().getNano();
+        final Thread thread1 = new Thread(runnable);
+        final Thread thread2 = new Thread(runnable);
+        thread1.start();
+        thread2.start();
 
-        TimeUnit.SECONDS.sleep(2);
+        thread1.join();
+        thread2.join();
+
         System.out.println("Count: " + count);
+        final long end = LocalDateTime.now().getNano();
+        System.out.println("Time taken: " + ((end - start) / 1_000_000) + " ms");
     }
 }
